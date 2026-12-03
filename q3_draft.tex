@@ -1,0 +1,421 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath, amssymb, float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{minted}
+\setminted{breaklines}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{bm}
+
+\title{knots\_q3\_draft}
+\author{Narcis Staicu}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+The \textbf{Kauffman bracket} is a Laurent polynomial assigned to a
+knot or link diagram, rather than to the underlying knot or link
+itself. It is not a knot invariant, since its value is not preserved
+under Reidemeister Move I. A Laurent polynomial is a polynomial
+that may contain negative powers of its variable (e.g.
+$A^2 + 3A^{-3}$).
+
+The Kauffman bracket is denoted by:
+
+\[
+    \langle D \rangle
+\]
+
+where $D$ represents a knot or link diagram.
+
+The bracket is defined using a process called
+\textbf{smoothing}, in which crossings are removed
+and replaced by connections between the four adjacent strands.
+This allows the bracket to be calculated as a sum of contributions
+from diagrams containing no crossings.
+
+\subsection{Smoothings}
+
+At each crossing, there are two possible ways to reconnect the
+four adjacent strands without creating another crossing:
+
+\begin{itemize}
+    \item A-smoothing
+    \item B-smoothing
+\end{itemize}
+
+The A-smoothing contributes a factor of $A$, while the
+B-smoothing contributes a factor of $A^{-1}$.
+
+Thus, their respective contributions are:
+
+\[
+    A\langle D_A\rangle
+    \qquad\text{and}\qquad
+    A^{-1}\langle D_B\rangle
+\]
+
+where $D_A$ and $D_B$ denote the diagrams obtained after applying
+the corresponding smoothing.
+
+\subsection{Kauffman bracket rules}
+
+The Kauffman bracket is defined by three rules:
+
+\begin{enumerate}
+
+    \item The bracket of a single circle (the unknot) is $1$:
+
+    \[
+        \langle \bigcirc \rangle = 1
+    \]
+
+    \item The bracket of a diagram containing a crossing is the
+    sum of the contributions from its two possible smoothings:
+
+    \[
+        \boxed{
+        \langle D \rangle =
+        A\langle D_A\rangle +
+        A^{-1}\langle D_B\rangle
+        }
+    \]
+
+    \item Adding a disjoint circle to a diagram multiplies its
+    bracket by the factor:
+
+    \[
+        \delta = -A^2-A^{-2}
+    \]
+
+    Formally:
+
+    \[
+        \boxed{
+        \langle D \sqcup \bigcirc \rangle
+        = \delta\langle D\rangle
+        }
+    \]
+
+\end{enumerate}
+
+It follows that a diagram consisting of $k$ disjoint circles has
+the bracket:
+
+\[
+    \boxed{
+    \langle D \rangle = \delta^{k-1}
+    }
+\]
+
+For example, the bracket of two disjoint circles is:
+
+\[
+    \langle \bigcirc \sqcup \bigcirc \rangle
+    = \delta = -A^2-A^{-2}
+\]
+
+and the bracket of three disjoint circles is:
+
+\[
+    \delta^2 = (-A^2-A^{-2})^2
+\]
+
+\subsubsection{Example}
+
+Consider a diagram containing a single crossing.
+
+Applying the smoothing relation gives:
+
+\[
+    \langle D \rangle =
+    A\langle D_A\rangle +
+    A^{-1}\langle D_B\rangle
+\]
+
+Suppose the A-smoothing produces one circle, while the
+B-smoothing produces two disjoint circles.
+
+From the first rule:
+
+\[
+    \langle D_A\rangle = 1
+\]
+
+From the third rule:
+
+\[
+    \langle D_B\rangle = \delta = -A^2-A^{-2}
+\]
+
+Substituting these values:
+
+\[
+    \langle D\rangle =
+    A(1) + A^{-1}(-A^2-A^{-2})
+\]
+
+Expanding:
+
+\[
+    = A-A-A^{-3}
+\]
+
+Therefore:
+
+\[
+    \boxed{\langle D\rangle = -A^{-3}}
+\]
+
+\section{Implementing the Kauffman bracket in a computer}
+
+The Kauffman bracket can be implemented using different
+computational approaches. Two possible approaches are recursive
+evaluation and enumeration of all possible smoothing states.
+
+\subsection{Recursive implementation}
+
+The smoothing relation provides a natural recursive definition
+of the Kauffman bracket:
+
+\[
+    \langle D\rangle =
+    A\langle D_A\rangle +
+    A^{-1}\langle D_B\rangle
+\]
+
+Each recursive call operates on a diagram with one fewer
+crossing, since the selected crossing has been replaced by
+one of its two possible smoothings.
+
+This process continues until all crossings have been removed.
+
+\subsubsection{Base case}
+
+When a diagram contains no crossings, it consists of $k$
+disjoint circles. Its bracket can therefore be calculated
+directly using:
+
+\[
+    \boxed{
+    \langle D\rangle = \delta^{k-1}
+    }
+\]
+
+where:
+
+\[
+    \delta = -A^2-A^{-2}
+\]
+
+This provides the base case for the recursive algorithm.
+
+\subsubsection{Recursive step}
+
+If crossings remain, an arbitrary crossing is selected and
+replaced with its two possible smoothings.
+
+The bracket is then calculated by recursively evaluating
+both resulting diagrams:
+
+\[
+    \boxed{
+    \langle D\rangle =
+    A\langle D_A\rangle +
+    A^{-1}\langle D_B\rangle
+    }
+\]
+
+Each branch of the recursion represents a different choice
+of smoothing at the selected crossing.
+
+\subsubsection{Algorithm}
+
+A basic recursive algorithm can be described as follows:
+
+\begin{enumerate}
+
+    \item Receive a knot or link diagram as input.
+
+    \item If the diagram contains no crossings:
+    \begin{enumerate}
+        \item Count the number of disjoint circles, $k$.
+        \item Return $\delta^{k-1}$.
+    \end{enumerate}
+
+    \item Otherwise, select a crossing from the diagram.
+
+    \item Create two copies of the diagram and apply the
+    corresponding A-smoothing and B-smoothing to each copy.
+
+    \item Recursively calculate the bracket of both resulting
+    diagrams.
+
+    \item Multiply the A-smoothed result by $A$ and the
+    B-smoothed result by $A^{-1}$.
+
+    \item Add the two contributions and return the result.
+
+\end{enumerate}
+
+\subsubsection{Implementation considerations}
+
+Although the recursive approach follows directly from the
+mathematical definition, it requires an appropriate
+representation of knot diagrams in a computer.
+
+In particular, the implementation must be able to identify
+crossings, determine how the adjacent strands are connected,
+and update these connections when a crossing is smoothed.
+
+A planar diagram (PD) representation could be used for this
+purpose. Each recursive call would operate on a modified
+diagram with one fewer crossing.
+
+One disadvantage of this approach is that it may repeatedly
+calculate the same intermediate diagrams. Furthermore, each
+crossing introduces two recursive branches, resulting in up
+to $2^N$ terminal states for a diagram with $N$ crossings.
+
+This can make the approach computationally expensive for
+diagrams with many crossings.
+
+\subsection{State-sum implementation}
+
+An alternative to recursive evaluation is to enumerate every
+possible combination of smoothings using a
+\textbf{state-sum approach}.
+
+Suppose a knot diagram has $N$ crossings. Since each crossing
+has two possible smoothings (A or B), there are:
+
+\[
+    \boxed{2^N}
+\]
+
+possible combinations of smoothings.
+
+Each combination is called a \textbf{state}.
+
+A state can be represented using a binary number, where:
+
+\begin{itemize}
+    \item $0$ represents an A-smoothing.
+    \item $1$ represents a B-smoothing.
+\end{itemize}
+
+For example, a diagram with three crossings has eight
+possible states:
+
+\begin{center}
+    \begin{tabular}{c|c}
+        Binary state & Smoothings \\
+        \hline
+        000 & AAA \\
+        001 & AAB \\
+        010 & ABA \\
+        011 & ABB \\
+        100 & BAA \\
+        101 & BAB \\
+        110 & BBA \\
+        111 & BBB
+    \end{tabular}
+\end{center}
+
+\subsubsection{Calculating the contribution of a state}
+
+For each state, its contribution to the Kauffman bracket
+must be calculated.
+
+Let:
+\begin{itemize}
+    \item $a$ be the number of A-smoothings.
+    \item $b$ be the number of B-smoothings.
+    \item $k$ be the number of disjoint circles produced by
+    the state.
+\end{itemize}
+
+Since each A-smoothing contributes a factor of $A$, and
+each B-smoothing contributes a factor of $A^{-1}$, their
+combined contribution is:
+
+\[
+    A^a A^{-b} = A^{a-b}
+\]
+
+The resulting $k$ disjoint circles contribute a factor of:
+
+\[
+    \delta^{k-1}
+\]
+
+Therefore, the contribution of an individual state is:
+
+\[
+    \boxed{
+    A^{a-b}\delta^{k-1}
+    }
+\]
+
+The Kauffman bracket is obtained by summing the contributions
+of all possible states:
+
+\[
+    \boxed{
+    \langle D\rangle =
+    \sum_{s\in S(D)}
+    A^{a(s)-b(s)}\delta^{k(s)-1}
+    }
+\]
+
+where $S(D)$ denotes the set of all possible smoothing
+states.
+
+\subsubsection{Algorithm}
+
+A basic algorithm for calculating the Kauffman bracket is:
+
+\begin{enumerate}
+
+    \item Receive a knot diagram as input, represented using
+    a planar diagram (PD) data structure.
+
+    \item Count the number of crossings, $N$.
+
+    \item Generate all $2^N$ possible smoothing states.
+
+    \item For each state:
+    \begin{enumerate}
+        \item Determine which crossings use A-smoothing and
+        which use B-smoothing.
+        \item Count the number of A-smoothings ($a$) and
+        B-smoothings ($b$).
+        \item Calculate the number of disjoint circles ($k$)
+        produced by the smoothing configuration.
+        \item Calculate the contribution:
+        \[
+            A^{a-b}\delta^{k-1}
+        \]
+    \end{enumerate}
+
+    \item Sum the contributions of all states to obtain
+    the Kauffman bracket.
+
+\end{enumerate}
+
+One disadvantage of this approach is that the number of
+possible states grows exponentially with the number of
+crossings, which can make it computationally expensive
+for large diagrams.
+
+However, it provides a straightforward implementation
+of the state-sum definition of the Kauffman bracket.
+
+\end{document}
