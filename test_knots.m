@@ -131,3 +131,37 @@ for idx = 1:size(testKnots, 1)
     V = jonesPolynomial(PD);
     fprintf('%-24s -> %s\n%-24s    (expected: %s)\n\n', name, char(V), '', expected);
 end
+
+fprintf('--- Testing braidToPD (Torus & Weaving Knots/Links) ---\n');
+
+% Format: {Name, braidWord, numStrands, expWrithe, expComps, expJones}
+testBraids = {
+    'Empty braid (0_1)',           [],                       1,  0, 1, '1';
+    'Hopf link T(2,2)',            [1, 1],                   2,  2, 2, '-t^(1/2) - t^(5/2)';
+    'Trefoil T(2,3)',              [1, 1, 1],                2,  3, 1, 't + t^3 - t^4';
+    'Cinquefoil T(2,5)',           repmat(1, 1, 5),          2,  5, 1, 't^2 + t^4 - t^5 + t^6 - t^7';
+    'Torus knot T(3,4) (8_19)',    repmat([1, 2], 1, 4),     3,  8, 1, 't^3 + t^5 - t^8';
+    'Torus knot T(3,5) (10_124)',  repmat([1, 2], 1, 5),     3, 10, 1, 't^4 + t^6 - t^10';
+    'Weaving W(3,1) (0_1)',        [1, -2],                  3,  0, 1, '1';
+    'Weaving W(3,2) (4_1)',        [1, -2, 1, -2],           3,  0, 1, 't^2 - t + 1 - 1/t + 1/t^2';
+    'Weaving W(3,3) (Borromean)',  repmat([1, -2], 1, 3),    3,  0, 3, '-t^3 + 3*t^2 - 2*t + 4 - 2/t + 3/t^2 - 1/t^3';
+    'Weaving W(3,4) (8_18)',       repmat([1, -2], 1, 4),    3,  0, 1, 't^4 - 4*t^3 + 6*t^2 - 7*t + 9 - 7/t + 6/t^2 - 4/t^3 + 1/t^4'
+};
+
+for idx = 1:size(testBraids, 1)
+    name  = testBraids{idx, 1};
+    bWord = testBraids{idx, 2};
+    m     = testBraids{idx, 3};
+    expW  = testBraids{idx, 4};
+    expC  = testBraids{idx, 5};
+    expV  = testBraids{idx, 6};
+
+    PD_b = braidToPD(bWord, m);
+    [w_b, ~, comp_b] = analyseDiagram(PD_b);
+    V_b = jonesPolynomial(PD_b);
+
+    fprintf('%-26s -> w: %d (exp: %d), comps: %d (exp: %d)\n', ...
+        name, w_b, expW, comp_b, expC);
+    fprintf('%-26s    V(t): %s\n%-26s    (exp: %s)\n\n', ...
+        '', char(V_b), '', expV);
+end
